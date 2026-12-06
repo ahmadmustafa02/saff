@@ -10,7 +10,10 @@ class AlarmReceiver : BroadcastReceiver() {
     val id = intent.getIntExtra(AlarmScheduler.EXTRA_ID, 0)
     val title = intent.getStringExtra(AlarmScheduler.EXTRA_TITLE) ?: "Fajr"
     val body = intent.getStringExtra(AlarmScheduler.EXTRA_BODY) ?: "Time to pray. Snap your mat to stop the alarm."
-    AlarmScheduler.ring(context, id, title, body)
+    val since = intent.getLongExtra(AlarmScheduler.EXTRA_SINCE, 0L)
+    // Swiped away: ring again, unless it has been going for too long already.
+    if (since > 0L && System.currentTimeMillis() - since > AlarmScheduler.RERING_FOR_MS) return
+    AlarmScheduler.ring(context, id, title, body, if (since > 0L) since else System.currentTimeMillis())
   }
 }
 

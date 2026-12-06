@@ -89,7 +89,12 @@ export default function YouScreen() {
             </Text>
           </View>
         </PressableScale>
-        <PressableScale accessibilityRole="button" accessibilityLabel="Edit profile" pressedScale={0.99} onPress={() => router.push('/profile')} style={styles.profileMeta}>
+        <PressableScale
+          accessibilityRole="button"
+          accessibilityLabel="Edit profile"
+          pressedScale={0.99}
+          onPress={() => router.push('/profile')}
+          style={styles.profileMeta}>
           <View style={styles.flex1}>
             <Text style={styles.name} weight="800" numberOfLines={1}>
               {settings.name || 'Your name'}
@@ -118,136 +123,140 @@ export default function YouScreen() {
         <Row clay={CLAY.sun} label="Prayer times" value={settings.city} onPress={() => toggle('prayer')} expanded={open === 'prayer'} />
         {open === 'prayer' ? (
           <Animated.View entering={FadeIn.duration(200)} style={styles.nested}>
-
-
-        <Row icon="pin" small label="Location" value={settings.city} onPress={() => toggleSub('location')} expanded={sub === 'location'} />
-        {sub === 'location' ? (
-          <Animated.View entering={FadeIn.duration(200)} style={styles.expand}>
-            <Button
-              title="Use my location"
-              icon="pin"
-              variant="secondary"
-              loading={locating}
-              onPress={async () => {
-                setLocating(true);
-                const r = await locateDevice();
-                setLocating(false);
-                if (r.ok) {
-                  update({
-                    city: r.place.city,
-                    country: r.place.country,
-                    latitude: r.place.latitude,
-                    longitude: r.place.longitude,
-                    method: suggestedMethod(r.place.isoCountryCode),
-                    madhab: suggestedMadhab(r.place.isoCountryCode),
-                  });
-                  toast.show({ message: `Prayer times set for ${r.place.city}` });
-                  setSub(null);
-                } else {
-                  toast.show({ message: r.reason === 'denied' ? 'Location is off. Pick a city instead.' : 'Couldn’t get your location' });
-                }
-              }}
-            />
-            <View style={styles.chips}>
-              {PRESET_CITIES.map((c) => (
-                <Choice
-                  key={c.city}
-                  label={c.city}
-                  selected={settings.city === c.city}
-                  onPress={() => {
-                    update({ city: c.city, country: c.country, latitude: c.latitude, longitude: c.longitude });
-                    setSub(null);
+            <Row icon="pin" small label="Location" value={settings.city} onPress={() => toggleSub('location')} expanded={sub === 'location'} />
+            {sub === 'location' ? (
+              <Animated.View entering={FadeIn.duration(200)} style={styles.expand}>
+                <Button
+                  title="Use my location"
+                  icon="pin"
+                  variant="secondary"
+                  loading={locating}
+                  onPress={async () => {
+                    setLocating(true);
+                    const r = await locateDevice();
+                    setLocating(false);
+                    if (r.ok) {
+                      update({
+                        city: r.place.city,
+                        country: r.place.country,
+                        latitude: r.place.latitude,
+                        longitude: r.place.longitude,
+                        method: suggestedMethod(r.place.isoCountryCode),
+                        madhab: suggestedMadhab(r.place.isoCountryCode),
+                      });
+                      toast.show({ message: `Prayer times set for ${r.place.city}` });
+                      setSub(null);
+                    } else {
+                      toast.show({ message: r.reason === 'denied' ? 'Location is off. Pick a city instead.' : 'Couldn’t get your location' });
+                    }
                   }}
                 />
-              ))}
+                <View style={styles.chips}>
+                  {PRESET_CITIES.map((c) => (
+                    <Choice
+                      key={c.city}
+                      label={c.city}
+                      selected={settings.city === c.city}
+                      onPress={() => {
+                        update({ city: c.city, country: c.country, latitude: c.latitude, longitude: c.longitude });
+                        setSub(null);
+                      }}
+                    />
+                  ))}
+                </View>
+              </Animated.View>
+            ) : null}
+            <Divider />
+            <View style={styles.rowStatic}>
+              <RowIcon name="today" />
+              <Text variant="body" style={styles.flex1}>
+                Asr time
+              </Text>
             </View>
+            <View style={[styles.chips, styles.expand]}>
+              <Choice label="Hanafi (later)" selected={settings.madhab === 'hanafi'} onPress={() => update({ madhab: 'hanafi' })} />
+              <Choice label="Shafi, Maliki, Hanbali" selected={settings.madhab === 'shafi'} onPress={() => update({ madhab: 'shafi' })} />
+            </View>
+            <Divider />
+            <Row
+              icon="leaf"
+              small
+              label="Method"
+              value={METHOD_LABEL[settings.method] ?? settings.method}
+              onPress={() => toggleSub('method')}
+              expanded={sub === 'method'}
+            />
+            {sub === 'method' ? (
+              <Animated.View entering={FadeIn.duration(200)} style={[styles.chips, styles.expand]}>
+                {METHOD_OPTIONS.map((m) => (
+                  <Choice key={m} label={METHOD_LABEL[m] ?? m} selected={settings.method === m} onPress={() => update({ method: m })} />
+                ))}
+              </Animated.View>
+            ) : null}
           </Animated.View>
         ) : null}
-        <Divider />
-        <View style={styles.rowStatic}>
-          <RowIcon name="today" />
-          <Text variant="body" style={styles.flex1}>
-            Asr time
-          </Text>
-        </View>
-        <View style={[styles.chips, styles.expand]}>
-          <Choice label="Hanafi (later)" selected={settings.madhab === 'hanafi'} onPress={() => update({ madhab: 'hanafi' })} />
-          <Choice label="Shafi, Maliki, Hanbali" selected={settings.madhab === 'shafi'} onPress={() => update({ madhab: 'shafi' })} />
-        </View>
         <Divider />
         <Row
-          icon="leaf"
-          small
-          label="Method"
-          value={METHOD_LABEL[settings.method] ?? settings.method}
-          onPress={() => toggleSub('method')}
-          expanded={sub === 'method'}
+          clay={CLAY.bell}
+          label="Reminders"
+          value={settings.notifications ? 'On' : 'Off'}
+          onPress={() => toggle('reminders')}
+          expanded={open === 'reminders'}
         />
-        {sub === 'method' ? (
-          <Animated.View entering={FadeIn.duration(200)} style={[styles.chips, styles.expand]}>
-            {METHOD_OPTIONS.map((m) => (
-              <Choice key={m} label={METHOD_LABEL[m] ?? m} selected={settings.method === m} onPress={() => update({ method: m })} />
-            ))}
-          </Animated.View>
-        ) : null}
-          </Animated.View>
-        ) : null}
-        <Divider />
-        <Row clay={CLAY.bell} label="Reminders" value={settings.notifications ? 'On' : 'Off'} onPress={() => toggle('reminders')} expanded={open === 'reminders'} />
         {open === 'reminders' ? (
           <Animated.View entering={FadeIn.duration(200)} style={styles.nested}>
-        <View style={styles.rowStatic}>
-          <RowIcon name="bell" />
-          <View style={styles.flex1}>
-            <Text variant="body">Prayer reminders</Text>
-            <Text variant="footnote" color={colors.textSecondary}>
-              When each prayer opens, and 20 min before it ends
-            </Text>
-          </View>
-          <Switch
-            accessibilityLabel="Prayer reminders"
-            value={settings.notifications}
-            trackColor={{ true: colors.accent, false: '#D9D9D4' }}
-            thumbColor="#FFFFFF"
-            onValueChange={async (on) => {
-              if (!on) return update({ notifications: false });
-              const granted = await requestNotificationPermission().catch(() => false);
-              update({ notifications: granted });
-              if (!granted) toast.show({ message: 'Allow notifications for Saff in your phone settings' });
-            }}
-          />
-        </View>
-        <Divider />
-        <ToggleRow
-          icon="moon"
-          label="Daily duas"
-          hint="Waking dua at Fajr, and a bedtime dua at night"
-          value={settings.duaReminders}
-          onChange={(on) => update({ duaReminders: on })}
-        />
-        <Divider />
-        <ToggleRow
-          icon="you"
-          label="When friends pray"
-          hint="“Ali prayed Asr. Your turn.”"
-          value={profile?.notify_friend_prayers ?? true}
-          onChange={(on) => updateProfile({ notify_friend_prayers: on }).catch(() => toast.show({ message: 'Couldn’t save' }))}
-        />
-        <Divider />
-        <ToggleRow
-          icon="bell"
-          label="Nudges"
-          hint="When a friend nudges you to pray"
-          value={profile?.notify_nudges ?? true}
-          onChange={(on) => updateProfile({ notify_nudges: on }).catch(() => toast.show({ message: 'Couldn’t save' }))}
-        />
-        <Divider />
-        <ToggleRow
-          icon="chat"
-          label="Messages"
-          value={profile?.notify_messages ?? true}
-          onChange={(on) => updateProfile({ notify_messages: on }).catch(() => toast.show({ message: 'Couldn’t save' }))}
-        />
+            <View style={styles.rowStatic}>
+              <RowIcon name="bell" />
+              <View style={styles.flex1}>
+                <Text variant="body">Prayer reminders</Text>
+                <Text variant="footnote" color={colors.textSecondary}>
+                  When each prayer opens, and 20 min before it ends
+                </Text>
+              </View>
+              <Switch
+                accessibilityLabel="Prayer reminders"
+                value={settings.notifications}
+                trackColor={{ true: colors.accent, false: '#D9D9D4' }}
+                thumbColor="#FFFFFF"
+                onValueChange={async (on) => {
+                  if (!on) return update({ notifications: false });
+                  const granted = await requestNotificationPermission().catch(() => false);
+                  update({ notifications: granted });
+                  if (!granted) toast.show({ message: 'Allow notifications for Saff in your phone settings' });
+                }}
+              />
+            </View>
+            <Divider />
+            <ToggleRow
+              icon="moon"
+              label="Daily duas"
+              hint="Waking dua at Fajr, and a bedtime dua at night"
+              value={settings.duaReminders}
+              onChange={(on) => update({ duaReminders: on })}
+            />
+            <Divider />
+            <ToggleRow
+              icon="you"
+              label="When friends pray"
+              hint="“Ali prayed Asr. Your turn.”"
+              value={profile?.notify_friend_prayers ?? true}
+              onChange={(on) => updateProfile({ notify_friend_prayers: on }).catch(() => toast.show({ message: 'Couldn’t save' }))}
+            />
+            <Divider />
+            <ToggleRow
+              icon="bell"
+              label="Nudges"
+              hint="When a friend nudges you to pray"
+              value={profile?.notify_nudges ?? true}
+              onChange={(on) => updateProfile({ notify_nudges: on }).catch(() => toast.show({ message: 'Couldn’t save' }))}
+            />
+            <Divider />
+            <ToggleRow
+              icon="chat"
+              label="Messages"
+              value={profile?.notify_messages ?? true}
+              onChange={(on) => updateProfile({ notify_messages: on }).catch(() => toast.show({ message: 'Couldn’t save' }))}
+            />
           </Animated.View>
         ) : null}
         {excusedAvailable ? (
@@ -306,10 +315,12 @@ export default function YouScreen() {
                   <Button title="Allow exact alarms" variant="secondary" onPress={() => SaffAlarm.openExactAlarmSettings()} />
                 ) : null}
                 <Button
-                  title="Test the alarm"
+                  title="Test the alarm (rings in 10 seconds)"
                   variant="ghost"
                   onPress={() => {
-                    SaffAlarm.ringNow('Fajr · test alarm', 'This is how it will ring. Open Saff and hold to turn it off.');
+                    // Through the real system alarm, so locking the phone shows the true wake-up.
+                    SaffAlarm.schedule(99, new Date(Date.now() + 10_000), 'Fajr · test alarm', 'This is how it will ring. Open Saff and hold to turn it off.');
+                    toast.show({ message: 'Rings in 10 seconds. Lock your phone to see the real thing.' });
                   }}
                 />
               </Animated.View>
@@ -365,7 +376,6 @@ export default function YouScreen() {
           </View>
         </View>
       </Section>
-
 
       {__DEV__ ? (
         <Button title="Test the mat check (dev)" icon="camera" variant="secondary" onPress={() => router.push({ pathname: '/snap', params: { test: '1' } })} />

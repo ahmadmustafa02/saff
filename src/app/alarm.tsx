@@ -9,14 +9,13 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { SaffAlarm } from '../../modules/saff-alarm';
 
+import { ClayButton } from '@/components/clay/ClayButton';
 import { Noor } from '@/components/clay/ClayScene';
-import { Button } from '@/components/ui/Button';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { usePrayerDay } from '@/features/prayer/usePrayerDay';
 import { useToday } from '@/features/today/TodayProvider';
 import { formatClockFull } from '@/lib/format';
-import { radius, space } from '@/theme/tokens';
 
 const HOLD_MS = 2500;
 
@@ -52,19 +51,23 @@ export default function AlarmScreen() {
     <View style={styles.screen}>
       <StatusBar style="light" />
       <Image source={NIGHT} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ left: '30%', top: '50%' }} />
-      <View pointerEvents="none" style={[styles.noor, { bottom: Math.max(190, height * 0.24) }]}>
+      <View pointerEvents="none" style={styles.shade} />
+      <View pointerEvents="none" style={[styles.noor, { bottom: Math.max(210, height * 0.26) }]}>
+        <View style={[styles.glow, { width: Math.min(220, height * 0.28), height: Math.min(220, height * 0.28) }]} />
         <Noor pose={done ? 'cheer' : 'wave'} height={Math.min(190, height * 0.24)} />
       </View>
 
-      <View style={[styles.content, { paddingTop: insets.top + space.xxxl, paddingBottom: insets.bottom + space.xl }]}>
+      <View style={[styles.content, { paddingTop: insets.top + 40, paddingBottom: insets.bottom + 24 }]}>
         <Animated.View entering={FadeInDown.duration(500)} style={styles.top}>
-          <Text variant="subhead" weight="600" color="rgba(255,255,255,0.8)" style={styles.eyebrow}>
-            {done ? 'FAJR SENT' : 'FAJR'}
-          </Text>
-          <Text color="#FFFFFF" style={styles.time} tabular>
+          <View style={styles.chip}>
+            <Text style={styles.chipText} weight="800" color="#FFE7A3">
+              {done ? 'FAJR SENT' : 'FAJR'}
+            </Text>
+          </View>
+          <Text color="#FFFFFF" weight="800" style={styles.time} tabular>
             {formatClockFull(now)}
           </Text>
-          <Text variant="callout" color="rgba(255,255,255,0.85)" align="center" style={styles.body}>
+          <Text weight="600" color="rgba(255,255,255,0.88)" align="center" style={styles.body}>
             {done
               ? 'May Allah accept it. Have a blessed day.'
               : fajrOpen
@@ -75,12 +78,11 @@ export default function AlarmScreen() {
 
         {done ? (
           <View style={styles.actions}>
-            <Button title="Continue" onPress={() => router.replace('/')} />
+            <ClayButton title="Continue" onPress={() => router.replace('/')} />
           </View>
-        ) : null}
-        {!done ? (
+        ) : (
           <View style={styles.actions}>
-            {fajrOpen ? <Button title="Scan my mat" icon="camera" onPress={() => router.push('/snap')} /> : <Button title="Turn off" onPress={turnOff} />}
+            {fajrOpen ? <ClayButton title="Scan my mat" onPress={() => router.push('/snap')} /> : <ClayButton title="Turn off" onPress={turnOff} />}
             {fajrOpen ? (
               <PressableScale
                 accessibilityRole="button"
@@ -100,13 +102,13 @@ export default function AlarmScreen() {
                 }}
                 style={styles.holdBtn}>
                 <Animated.View style={[styles.holdFill, holdStyle]} />
-                <Text variant="subhead" weight="600" color="rgba(255,255,255,0.85)">
+                <Text style={styles.holdText} weight="700" color="rgba(255,255,255,0.88)">
                   Can’t scan now? Hold to turn off
                 </Text>
               </PressableScale>
             ) : null}
           </View>
-        ) : null}
+        )}
       </View>
     </View>
   );
@@ -114,20 +116,35 @@ export default function AlarmScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#1D2944' },
-  noor: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
-  content: { flex: 1, justifyContent: 'space-between', paddingHorizontal: space.xxl },
-  top: { alignItems: 'center', gap: space.sm },
-  eyebrow: { letterSpacing: 2 },
+  shade: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(14,22,44,0.25)' },
+  noor: { position: 'absolute', left: 0, right: 0, alignItems: 'center', justifyContent: 'flex-end' },
+  glow: { position: 'absolute', bottom: -10, borderRadius: 999, backgroundColor: 'rgba(255,214,110,0.13)' },
+  content: { flex: 1, justifyContent: 'space-between', paddingHorizontal: 22 },
+  top: { alignItems: 'center', gap: 10 },
+  chip: {
+    height: 30,
+    paddingHorizontal: 14,
+    borderRadius: 15,
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,231,163,0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,231,163,0.35)',
+  },
+  chipText: { fontSize: 13, lineHeight: 17, letterSpacing: 2 },
   time: { fontSize: 76, lineHeight: 84, letterSpacing: -2 },
-  body: { maxWidth: 320 },
-  actions: { gap: space.md },
+  body: { fontSize: 16, lineHeight: 22, maxWidth: 320 },
+  actions: { gap: 12 },
   holdBtn: {
-    height: 52,
-    borderRadius: radius.pill,
+    height: 54,
+    borderRadius: 22,
+    borderCurve: 'continuous',
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(255,255,255,0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.18)',
   },
-  holdFill: { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: 'rgba(255,255,255,0.18)' },
+  holdFill: { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: 'rgba(255,231,163,0.28)' },
+  holdText: { fontSize: 15, lineHeight: 20 },
 });

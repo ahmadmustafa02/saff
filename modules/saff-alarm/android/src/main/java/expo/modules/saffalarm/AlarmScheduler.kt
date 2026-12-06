@@ -26,6 +26,11 @@ object AlarmScheduler {
   const val EXTRA_ID = "id"
   const val EXTRA_TITLE = "title"
   const val EXTRA_BODY = "body"
+  /** When this alarm first rang. A swiped-away alarm rings again, but not forever. */
+  const val EXTRA_SINCE = "since"
+  private const val ACTION_RERING = "expo.modules.saffalarm.RERING"
+  /** Stop coming back after this long, even if it was never turned off in the app. */
+  const val RERING_FOR_MS = 90L * 60 * 1000
   private const val ALARM_URL = "saff://alarm"
 
   private fun ringIntent(ctx: Context, id: Int, title: String, body: String): PendingIntent {
@@ -120,7 +125,22 @@ object AlarmScheduler {
     nm.createNotificationChannel(channel)
   }
 
-  fun ring(ctx: Context, id: Int, title: String, body: String) {
+  /**
+   * Swiping the alarm away (possible since Android 14) doesn't turn it off: it rings again.
+   * Only scanning the mat, or the hold-to-turn-off in the app, really stops it.
+   */
+  private fun reringIntent(ctx: Context, id: Int, title: String, body: String, since: Long): PendingIntent {
+    val intent = Intent(ctx, AlarmReceiver::class.java).apply {
+      action = ACTION_RERING
+      putExtra(EXTRA_ID, id)
+      putExtra(EXTRA_TITLE, title)
+      putExtra(EXTRA_BODY, body)
+      putExtra(EXTRA_SINCE, since)
+    }
+    return PendingIntent.getBroadcast(ctx, 9000 + id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+  }
+
+  fun ring(ctx: Context, id: Int, title: String, body: String, since: Long = System.currentTimeMillis()) {
     prefs(ctx).edit().remove("a_$id").apply()
     ensureChannel(ctx)
     val open = openAppIntent(ctx, 0)
@@ -136,6 +156,7 @@ object AlarmScheduler {
       .setAutoCancel(false)
       .setContentIntent(open)
       .setFullScreenIntent(open, true)
+      .setDeleteIntent(reringIntent(ctx, id, title, body, since))
     if (Build.VERSION.SDK_INT < 26) {
       @Suppress("DEPRECATION")
       builder.setPriority(Notification.PRIORITY_MAX)

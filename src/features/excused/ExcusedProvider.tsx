@@ -4,13 +4,15 @@ import { AppState } from 'react-native';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useSettings } from '@/features/settings/SettingsProvider';
 import { localDateKey } from '@/lib/format';
+import { kv } from '@/features/settings/storage';
 import { supabase } from '@/lib/supabase';
 
 export type PauseKind = 'haid' | 'nifas';
 
 export type Pause = {
   id: number;
-  kind: PauseKind;
+  /** Kept on this phone only. Null for a pause started on another phone. */
+  kind: PauseKind | null;
   start: string;
   /** Last paused day (inclusive); the server sets it to the madhab's maximum. */
   end: string;
@@ -41,14 +43,34 @@ export function pauseLength(p: Pause) {
   return daysBetween(p.start, p.end) + 1;
 }
 
+/** Which pause was a period and which was nifas, by start date. Never sent to the server. */
+const KINDS_KEY = 'saff.excused.kinds';
+function readKinds(): Record<string, PauseKind> {
+  try {
+    return JSON.parse(kv.get(KINDS_KEY) ?? '{}');
+  } catch {
+    return {};
+  }
+}
+function saveKind(start: string, kind: PauseKind) {
+  kv.set(KINDS_KEY, JSON.stringify({ ...readKinds(), [start]: kind }));
+}
+
+/** The longest a pause can last, by madhab: Hanafi haid 10 / nifas 40, others 15 / 60. */
+export function maxPauseDays(kind: PauseKind, madhab: string) {
+  const hanafi = madhab === 'hanafi';
+  return kind === 'nifas' ? (hanafi ? 40 : 60) : hanafi ? 10 : 15;
+}
+
 async function fetchPauses(userId: string): Promise<Pause[]> {
-  const { data } = await supabase
-    .from('pauses')
-    .select('id, kind, start_date, end_date')
-    .eq('user_id', userId)
-    .order('start_date', { ascending: false })
-    .limit(5);
-  return (data ?? []).map((r) => ({ id: r.id as number, kind: r.kind as PauseKind, start: r.start_date as string, end: r.end_date as string }));
+  const kinds = readKinds();
+  const { data } = await supabase.from('pauses').select('id, start_date, end_date').eq('user_id', userId).order('start_date', { ascending: false }).limit(5);
+  return (data ?? []).map((r) => ({
+    id: r.id as number,
+    kind: kinds[r.start_date as string] ?? null,
+    start: r.start_date as string,
+    end: r.end_date as string,
+  }));
 }
 
 /**
@@ -79,13 +101,23 @@ export function ExcusedProvider({ children }: { children: ReactNode }) {
     return () => sub.remove();
   }, [userId, available]);
 
+  const visible = available && userId ? pauses : [];
+  const current = visible.find((p) => p.start <= today && p.end >= today) ?? null;
+  const lastEnded = visible.find((p) => p.kind === 'haid' && p.end < today)?.end ?? null;
+
   const start = useCallback(
     async (kind: PauseKind) => {
-      const { error } = await supabase.rpc('start_pause', { kind, madhab: settings.madhab, today: localDateKey(new Date()) });
-      if (error) throw new Error(error.message.includes('15 days') ? 'A new period can only start 15 days after the last one ended.' : error.message.includes('already') ? 'You’re already paused.' : 'Couldn’t pause. Try again.');
+      const day = localDateKey(new Date());
+      // At least 15 days of purity between two periods.
+      if (kind === 'haid' && lastEnded && daysBetween(lastEnded, day) < 15) {
+        throw new Error('A new period can only start 15 days after the last one ended.');
+      }
+      const { error } = await supabase.rpc('start_pause', { days: maxPauseDays(kind, settings.madhab), today: day });
+      if (error) throw new Error(error.message.includes('already') ? 'You’re already paused.' : 'Couldn’t pause. Try again.');
+      saveKind(day, kind);
       await load();
     },
-    [settings.madhab, load],
+    [settings.madhab, load, lastEnded],
   );
 
   const end = useCallback(async () => {
@@ -93,10 +125,6 @@ export function ExcusedProvider({ children }: { children: ReactNode }) {
     if (error) throw new Error('Couldn’t end the pause. Try again.');
     await load();
   }, [load]);
-
-  const visible = available && userId ? pauses : [];
-  const current = visible.find((p) => p.start <= today && p.end >= today) ?? null;
-  const lastEnded = visible.find((p) => p.kind === 'haid' && p.end < today)?.end ?? null;
 
   const value = useMemo(() => ({ available, current, lastEnded, start, end }), [available, current, lastEnded, start, end]);
   return <ExcusedContext.Provider value={value}>{children}</ExcusedContext.Provider>;
