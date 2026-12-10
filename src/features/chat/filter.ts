@@ -5,7 +5,7 @@
  */
 const WORDS = [
   // English
-  'fuck', 'fucking', 'fucker', 'motherfucker', 'shit', 'bitch', 'bastard', 'asshole', 'dick', 'cunt', 'slut', 'whore', 'nigger', 'nigga', 'faggot', 'retard', 'porn', 'pussy', 'cock',
+  'fuck', 'fucking', 'fucker', 'motherfucker', 'shit', 'bitch', 'bastard', 'asshole', 'dick', 'cunt', 'slut', 'whore', 'nigger', 'nigga', 'faggot', 'retard', 'porn', 'pussy', 'cock', 'sex', 'sexy', 'nude', 'nudes', 'horny', 'boobs',
   // Roman Urdu / Punjabi
   'bhenchod', 'behenchod', 'bhanchod', 'madarchod', 'maderchod', 'chutiya', 'chutia', 'harami', 'haramzada', 'haramzadi', 'kanjar', 'kanjri', 'gandu', 'randi', 'lun', 'lund', 'phudi', 'kutta', 'kutti', 'khotey',
 ];

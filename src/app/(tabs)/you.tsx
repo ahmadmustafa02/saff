@@ -26,6 +26,7 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { readAvatar } from '@/features/avatar/model';
 import { UserAvatar } from '@/features/avatar/UserAvatar';
 import { supabase } from '@/lib/supabase';
+import { useDuaNotify } from '@/features/duas/duas';
 import { useExcused } from '@/features/excused/ExcusedProvider';
 import { DeleteAccountSheet } from '@/features/account/DeleteAccountSheet';
 import { useSaff } from '@/features/friends/SaffProvider';
@@ -43,12 +44,17 @@ const CLAY = {
   bell: require('@/assets/images/clay/icon-bell.png'),
   crescent: require('@/assets/images/clay/icon-crescent.png'),
   tasbih: require('@/assets/images/clay/icon-tasbih.png'),
+  mat: require('@/assets/images/clay/icon-mat.png'),
+  lanterns: require('@/assets/images/clay/badge-lanterns.png'),
+  star: require('@/assets/images/clay/badge-star.png'),
+  sunrise: require('@/assets/images/clay/badge-sunrise.png'),
 };
 
 export default function YouScreen() {
   const startTour = useStartTour();
   const tourScroll = useTourScroll('you');
   const alarmTarget = useTourTarget('alarm');
+  const toolsTarget = useTourTarget('tools');
   const insets = useSafeAreaInsets();
   const { tabBarBottom } = useFloatingInsets();
   const { settings, update, reset } = useSettings();
@@ -62,6 +68,7 @@ export default function YouScreen() {
   const history = useMyHistory();
   const historyReveal = useReveal(history.loaded);
   const { friends } = useSaff();
+  const [duaNotify, setDuaNotify] = useDuaNotify();
   const myAvatar = readAvatar(profile?.avatar);
   const toggle = (o: Exclude<Open, null>) => setOpen((cur) => (cur === o ? null : o));
   // Inside "Prayer times", location and method expand on their own; the section stays open.
@@ -252,6 +259,14 @@ export default function YouScreen() {
             />
             <Divider />
             <ToggleRow
+              icon="moon"
+              label="Dua requests"
+              hint="When a friend asks for dua, or makes dua for you"
+              value={duaNotify}
+              onChange={(on) => setDuaNotify(on).catch(() => toast.show({ message: 'Couldn’t save' }))}
+            />
+            <Divider />
+            <ToggleRow
               icon="chat"
               label="Messages"
               value={profile?.notify_messages ?? true}
@@ -266,7 +281,22 @@ export default function YouScreen() {
           </>
         ) : null}
         <Divider />
-        <Row clay={CLAY.tasbih} label="Tasbih" value="" onPress={() => router.push('/tasbih')} expanded={false} />
+        {/* The tour points at these three. */}
+        <View {...toolsTarget}>
+          <Row clay={CLAY.tasbih} label="Tasbih" value="" onPress={() => router.push('/tasbih')} expanded={false} />
+          <Divider />
+          <Row clay={CLAY.mat} label="Qibla" value="" onPress={() => router.push('/qibla')} expanded={false} />
+          <Divider />
+          <Row clay={CLAY.star} label="Qada (old missed prayers)" value="" onPress={() => router.push('/qada')} expanded={false} />
+        </View>
+        <Divider />
+        <Row clay={CLAY.sunrise} label="Your Year in Saff" value="" onPress={() => router.push('/wrapped')} expanded={false} />
+        {friends.length ? (
+          <>
+            <Divider />
+            <Row clay={CLAY.lanterns} label="Your saff’s week" value="" onPress={() => router.push('/recap')} expanded={false} />
+          </>
+        ) : null}
       </Section>
 
       <View {...alarmTarget}>

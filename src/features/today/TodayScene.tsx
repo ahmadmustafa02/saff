@@ -47,6 +47,9 @@ const ART = {
   cool: require('@/assets/images/clay/butterfly-cool.png'),
 } as const;
 
+/** The card's colour while its sky loads, close to each picture. */
+const PLACEHOLDER = { day: '#9BD3F0', dusk: '#E8B79A', night: '#22305A' } as const;
+
 // CSS timing functions, as worklets.
 const EASE = Easing.bezierFn(0.23, 1, 0.32, 1); // the mockup's --ease
 const IN_OUT = Easing.bezierFn(0.42, 0, 0.58, 1); // ease-in-out
@@ -274,6 +277,8 @@ export function TodayScene({
   const focused = useIsFocused();
   const run = !reduce && focused;
   const [width, setWidth] = useState(0);
+  // The scene stays hidden until its sky has loaded, then fades in whole (never half-drawn).
+  const [painted, setPainted] = useState(false);
   const s = width / SCENE_W;
 
   // Tap: Noor hops and little hearts fly out.
@@ -306,10 +311,20 @@ export function TodayScene({
       onLayout={onLayout}
       accessibilityRole="button"
       accessibilityLabel="Say hi to Noor"
-      style={[styles.card, { height: width ? SCENE_H * s : SCENE_H, borderRadius: 23 * (s || 1) }]}>
+      style={[styles.card, { height: width ? SCENE_H * s : SCENE_H, borderRadius: 23 * (s || 1), backgroundColor: PLACEHOLDER[light] }]}>
       {width ? (
-        <View style={[styles.frame, { transform: [{ scale: s }] }]} pointerEvents="none">
-          <Image source={ART.bg[light]} style={styles.bg} contentFit="cover" contentPosition={{ left: '50%', top: '42%' }} transition={300} />
+        <Animated.View
+          style={[styles.frame, { transform: [{ scale: s }], opacity: painted ? 1 : 0, transitionProperty: 'opacity', transitionDuration: 260 }]}
+          pointerEvents="none">
+          <Image
+            source={ART.bg[light]}
+            style={styles.bg}
+            contentFit="cover"
+            contentPosition={{ left: '50%', top: '42%' }}
+            transition={painted ? 300 : 0}
+            onLoad={() => setPainted(true)}
+            onError={() => setPainted(true)}
+          />
           {light !== 'night' ? <Sun run={run} /> : null}
           {light === 'day' ? CLOUDS.map((c, i) => <Cloud key={i} index={i} run={run} />) : null}
           {light !== 'night' ? PETALS.map((p, i) => <Petal key={i} {...p} run={run} />) : null}
@@ -324,7 +339,7 @@ export function TodayScene({
               <Butterfly path={F2} art={ART.cool} width={48} duration={18000} phase={6 / 18} run={run} />
             </>
           ) : null}
-        </View>
+        </Animated.View>
       ) : null}
       {width ? children?.(s) : null}
     </Pressable>

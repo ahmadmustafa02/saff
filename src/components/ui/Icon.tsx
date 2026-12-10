@@ -22,7 +22,7 @@ export function Icon({ name, size = 22, color, strokeWidth = 1.8, fill }: Props)
     fill: 'none',
   };
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24">
+    <Svg pointerEvents="none" width={size} height={size} viewBox="0 0 24 24">
       {name === 'today' && (
         <>
           <Circle cx={12} cy={12} r={8.5} {...common} />

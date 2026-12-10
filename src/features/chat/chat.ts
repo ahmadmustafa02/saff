@@ -103,8 +103,14 @@ async function markRead(me: string, friend: string) {
 }
 
 /** One conversation, live, with optimistic sending. */
+/** Last messages seen per chat, so reopening a chat shows them at once instead of a spinner. */
+const threadCache = new Map<string, Message[]>();
+
 export function useThread(me: string | null, friend: string) {
-  const [messages, setMessages] = useState<Message[] | null>(null);
+  const [messages, setMessages] = useState<Message[] | null>(() => threadCache.get(friend) ?? null);
+  useEffect(() => {
+    if (messages) threadCache.set(friend, messages.filter((m) => !m.pending));
+  }, [messages, friend]);
 
   useEffect(() => {
     if (!me) return;

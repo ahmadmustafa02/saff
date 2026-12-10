@@ -11,10 +11,10 @@ import { signInWithGoogle } from '@/features/auth/googleSignIn';
 import { GoogleG } from '@/features/welcome/icons';
 import { supabase } from '@/lib/supabase';
 
-export type AuthMode = 'join' | 'signup' | 'signin' | 'verify';
+export type AuthMode = 'join' | 'signup' | 'signin' | 'verify' | 'forgot';
 
 const INK = '#14323B';
-const SUB = '#6C7773';
+const SUB = '#626D69';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const RESEND_SECONDS = 60;
 
@@ -22,6 +22,13 @@ const RESEND_SECONDS = 60;
  * Everything about getting in, inside the welcome card: pick Google or email, create an account
  * or sign in, then confirm the 6-digit code. Signing in moves the app on by itself.
  */
+// The address being confirmed. Kept outside the component: switching to the code step can
+// remount this screen, which would otherwise wipe the typed email.
+const pending = { email: '' };
+const rememberEmail = (e: string) => {
+  pending.email = e;
+};
+
 export function WelcomeAuth({ mode, setMode }: { mode: AuthMode; setMode: (m: AuthMode) => void }) {
   const toast = useToast();
   const [email, setEmail] = useState('');
@@ -54,7 +61,10 @@ export function WelcomeAuth({ mode, setMode }: { mode: AuthMode; setMode: (m: Au
     setBusy(false);
     if (e) return setError(friendlyAuthError(e.message));
     // With email confirmation on there's no session yet: confirm the 6-digit code.
-    if (!data.session) go('verify');
+    if (!data.session) {
+      rememberEmail(cleanEmail);
+      go('verify');
+    }
   };
 
   const signIn = async () => {
@@ -64,6 +74,7 @@ export function WelcomeAuth({ mode, setMode }: { mode: AuthMode; setMode: (m: Au
     setBusy(false);
     if (!e) return;
     if (e.message.toLowerCase().includes('not confirmed')) {
+      rememberEmail(cleanEmail);
       await supabase.auth.resend({ type: 'signup', email: cleanEmail });
       go('verify');
       return;
@@ -99,7 +110,8 @@ export function WelcomeAuth({ mode, setMode }: { mode: AuthMode; setMode: (m: Au
     );
   }
 
-  if (mode === 'verify') return <Verify email={cleanEmail} />;
+  if (mode === 'verify') return <Verify email={cleanEmail || pending.email} />;
+  if (mode === 'forgot') return <Forgot initialEmail={cleanEmail} />;
 
   const isUp = mode === 'signup';
   const passwordOk = password.length >= 8;
@@ -140,6 +152,13 @@ export function WelcomeAuth({ mode, setMode }: { mode: AuthMode; setMode: (m: Au
             </Text>
           </View>
         ) : null}
+        {isUp ? null : (
+          <PressableScale accessibilityRole="button" onPress={() => go('forgot')} hitSlop={8} style={styles.forgot}>
+            <Text style={styles.note} weight="700" color="#1F8A59">
+              Forgot password?
+            </Text>
+          </PressableScale>
+        )}
       </View>
       <View style={styles.actions}>
         <ClayButton title={isUp ? 'Create account' : 'Sign in'} disabled={!canSubmit} loading={busy} onPress={isUp ? signUp : signIn} />
@@ -212,6 +231,99 @@ function Verify({ email }: { email: string }) {
   );
 }
 
+/**
+ * Forgot password: we email a 6-digit code, then the code and a new password together sign you
+ * back in. (Done in one step because a correct code signs you in and moves the app on.)
+ */
+function Forgot({ initialEmail }: { initialEmail: string }) {
+  const toast = useToast();
+  const [email, setEmail] = useState(initialEmail);
+  const [sent, setSent] = useState(false);
+  const [code, setCode] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [wait, setWait] = useState(0);
+  const clean = email.trim().toLowerCase();
+
+  useEffect(() => {
+    if (wait <= 0) return;
+    const t = setTimeout(() => setWait((w) => w - 1), 1000);
+    return () => clearTimeout(t);
+  }, [wait]);
+
+  const send = async () => {
+    setBusy(true);
+    setError(null);
+    const { error: e } = await supabase.auth.resetPasswordForEmail(clean);
+    setBusy(false);
+    if (e) return setError(friendlyAuthError(e.message));
+    setSent(true);
+    setWait(RESEND_SECONDS);
+  };
+
+  const reset = async () => {
+    setBusy(true);
+    setError(null);
+    const { error: e } = await supabase.auth.verifyOtp({ email: clean, token: code, type: 'recovery' });
+    if (e) {
+      setBusy(false);
+      return setError(friendlyAuthError(e.message));
+    }
+    const { error: u } = await supabase.auth.updateUser({ password });
+    setBusy(false);
+    if (u) return setError(friendlyAuthError(u.message));
+    toast.show({ message: 'Password changed' });
+  };
+
+  if (!sent) {
+    return (
+      <View>
+        <Title>Forgot password?</Title>
+        <Body>Enter your email and we’ll send you a code to choose a new one.</Body>
+        <View style={styles.fields}>
+          <Field value={email} onChangeText={setEmail} placeholder="Email" keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" onSubmitEditing={() => EMAIL_RE.test(clean) && send()} />
+          {error ? (
+            <Text style={styles.note} weight="500" color="#B3261E" accessibilityLiveRegion="polite">
+              {error}
+            </Text>
+          ) : null}
+        </View>
+        <View style={styles.actions}>
+          <ClayButton title="Send code" disabled={!EMAIL_RE.test(clean)} loading={busy} onPress={send} />
+        </View>
+      </View>
+    );
+  }
+
+  const passwordOk = password.length >= 8;
+  return (
+    <View>
+      <Title>Choose a new password</Title>
+      <Body>{`We sent a 6-digit code to ${clean}.`}</Body>
+      <View style={styles.fields}>
+        <Field
+          value={code}
+          onChangeText={(t) => setCode(t.replace(/D/g, '').slice(0, 6))}
+          placeholder="6-digit code"
+          keyboardType="number-pad"
+          autoComplete="one-time-code"
+          textContentType="oneTimeCode"
+          maxLength={6}
+        />
+        <Field value={password} onChangeText={setPassword} placeholder="New password" secure autoCapitalize="none" autoComplete="new-password" textContentType="newPassword" />
+        <Text style={styles.note} weight="500" color={error ? '#B3261E' : passwordOk ? '#1F8A59' : SUB} accessibilityLiveRegion="polite">
+          {error ?? 'At least 8 characters. Can’t find the code? Check spam.'}
+        </Text>
+      </View>
+      <View style={styles.actions}>
+        <ClayButton title="Save new password" disabled={code.length !== 6 || !passwordOk} loading={busy} onPress={reset} />
+        <ClayButton ghost title={wait > 0 ? `Resend code in ${wait}s` : 'Resend code'} disabled={wait > 0} onPress={send} />
+      </View>
+    </View>
+  );
+}
+
 function Title({ children }: { children: string }) {
   return (
     <Text style={styles.title} weight="800" color={INK} align="center" accessibilityRole="header">
@@ -263,9 +375,9 @@ const styles = StyleSheet.create({
     height: 54,
     borderRadius: 18,
     borderCurve: 'continuous',
-    backgroundColor: '#F1F5EC',
+    backgroundColor: '#F6F7F3',
     borderWidth: 1.5,
-    borderColor: '#F1F5EC',
+    borderColor: '#F6F7F3',
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
@@ -276,6 +388,7 @@ const styles = StyleSheet.create({
   show: { fontSize: 14.5, lineHeight: 19, letterSpacing: 0 },
   note: { fontSize: 13, lineHeight: 17, letterSpacing: 0 },
   center: { marginTop: 10 },
+  forgot: { alignSelf: 'flex-end', paddingHorizontal: 4, paddingTop: 2 },
   rule: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 4 },
   ruleDot: { width: 16, height: 16, borderRadius: 8, borderWidth: 1.5, borderColor: '#C9D1C5', alignItems: 'center', justifyContent: 'center' },
   ruleDotOn: { backgroundColor: '#1F8A59', borderColor: '#1F8A59' },
@@ -284,7 +397,7 @@ const styles = StyleSheet.create({
     marginTop: 16,
     height: 68,
     borderRadius: 20,
-    backgroundColor: '#F1F5EC',
+    backgroundColor: '#F6F7F3',
     textAlign: 'center',
     fontSize: 32,
     letterSpacing: 12,

@@ -1,7 +1,8 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ClayButton } from '@/components/clay/ClayButton';
@@ -16,9 +17,9 @@ import { useSaff } from '@/features/friends/SaffProvider';
 import { FriendPicker } from '@/features/groups/FriendPicker';
 import { createGroup } from '@/features/groups/groups';
 
-const BG = '#F1F4EC';
+const BG = '#F6F7F3';
 const INK = '#14323B';
-const SUB = '#6C7773';
+const SUB = '#626D69';
 const GREEN = '#1F8A59';
 const MAX = 40;
 const IDEAS = ['Family', 'Uni friends', 'Masjid crew', 'Sisters', 'Brothers'];
@@ -58,7 +59,7 @@ export default function NewGroupScreen() {
 
   return (
     <KeyboardAvoidingView style={styles.screen} behavior="padding">
-      <ScrollView
+      <KeyboardAwareScrollView bottomOffset={24}
         contentContainerStyle={[styles.body, { paddingTop: insets.top + 8 }]}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
@@ -158,7 +159,7 @@ export default function NewGroupScreen() {
         <Text style={styles.note} weight="500" color={SUB}>
           You’ll be the group’s admin. You can add or remove people later, and anyone can join with the group code.
         </Text>
-      </ScrollView>
+      </KeyboardAwareScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
         <ClayButton

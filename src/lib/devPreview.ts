@@ -14,6 +14,16 @@ const at = (h: number, m = 0) => {
   return d;
 };
 
+/** `?devapp&devsent`: Fajr and Dhuhr already prayed, so Today looks lived-in for store screenshots. A `prayer` param counts too, so the "sent" screen includes the prayer just marked. */
+const DEV_PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;
+function devSent() {
+  const sent: Partial<Record<(typeof DEV_PRAYERS)[number], Date>> = { fajr: at(5, 40), dhuhr: at(12, 25) };
+  const prayer = new URLSearchParams(window.location.search).get('prayer');
+  if (prayer && (DEV_PRAYERS as readonly string[]).includes(prayer)) sent[prayer as (typeof DEV_PRAYERS)[number]] = at(15, 40);
+  return sent;
+}
+export const DEV_SENT = DEV_PREVIEW && window.location.search.includes('devsent') ? devSent() : null;
+
 /** Sample friends shown only in the dev preview, so friend screens can be checked without data. */
 export const DEV_FRIENDS: SaffFriend[] = DEV_PREVIEW
   ? [

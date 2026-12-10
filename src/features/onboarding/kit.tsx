@@ -23,14 +23,14 @@ import { Text } from '@/components/ui/Text';
 
 /** Setup uses the app's own palette, so it feels like the same product. */
 export const ob = {
-  bg: '#F1F4EC',
+  bg: '#F6F7F3',
   green: '#1F8A59',
   greenLip: '#14693F',
   greenSoft: '#E6F3EA',
   line: '#E3E9DE',
   gold: '#F2C14E',
   ink: '#14323B',
-  sub: '#6C7773',
+  sub: '#626D69',
 };
 
 /** The soft lift every clay card has. */

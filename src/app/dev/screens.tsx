@@ -20,7 +20,7 @@ export default function DevScreens() {
   if (s === 'today') return <TodayScreen />;
   if (s === 'emptysaff')
     return (
-      <View style={{ flex: 1, padding: 18, paddingTop: 60, backgroundColor: '#F1F4EC' }}>
+      <View style={{ flex: 1, padding: 18, paddingTop: 60, backgroundColor: '#F6F7F3' }}>
         <SaffList friends={[]} open={null} />
       </View>
     );

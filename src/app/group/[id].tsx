@@ -37,7 +37,7 @@ export default function GroupScreen() {
   const me = session?.user.id ?? null;
   const { groups } = useGroups(me);
   const members = useGroupToday(id, me);
-  const { sky, open, next } = usePrayerDay();
+  const { sky, open, next } = usePrayerDay(15000);
   const last = useGroupLastMessage(id, me);
   const [nudging, setNudging] = useState(false);
   const toast = useToast();
@@ -264,7 +264,7 @@ function SheetRow({ label, onPress, danger }: { label: string; onPress: () => vo
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F1F4EC' },
+  screen: { flex: 1, backgroundColor: '#F6F7F3' },
   goneNoor: { alignSelf: 'center', marginBottom: space.sm },
   sheetList: { backgroundColor: colors.surface, borderRadius: radius.lg, overflow: 'hidden' },
   sheetRow: {

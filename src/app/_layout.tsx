@@ -4,6 +4,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
@@ -69,6 +70,7 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
+      <KeyboardProvider>
       <IntroContext.Provider value={introDone}>
         <SettingsProvider>
           <AuthProvider>
@@ -88,6 +90,7 @@ export default function RootLayout() {
           </AuthProvider>
         </SettingsProvider>
       </IntroContext.Provider>
+      </KeyboardProvider>
     </GestureHandlerRootView>
   );
 }
@@ -225,6 +228,10 @@ function RootNavigator() {
         <Stack.Screen name="alarm" options={{ animation: 'fade', gestureEnabled: false }} />
         <Stack.Screen name="excused" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="tasbih" options={{ animation: 'fade' }} />
+        <Stack.Screen name="qibla" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="recap" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="qada" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="wrapped" options={{ animation: 'fade', gestureEnabled: false }} />
         <Stack.Screen name="sent" options={{ animation: 'fade', gestureEnabled: false }} />
         <Stack.Screen name="profile" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="avatar" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />

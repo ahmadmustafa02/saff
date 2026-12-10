@@ -69,7 +69,7 @@ export function ConfirmSheet({
             <Text style={styles.clayTitle} weight="800" color="#14323B" align="center">
               {title}
             </Text>
-            <Text style={styles.clayBody} weight="400" color="#6C7773" align="center">
+            <Text style={styles.clayBody} weight="400" color="#626D69" align="center">
               {message}
             </Text>
           </View>

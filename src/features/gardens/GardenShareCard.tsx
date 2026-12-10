@@ -68,7 +68,7 @@ export const GardenShareCard = forwardRef<CardHandle, { me: string; friend: stri
             <Text weight="700" color="#1B2B2D" style={styles.namesText} numberOfLines={1}>
               {me} & {friend}
             </Text>
-            <Text weight="500" color="#6C7773" style={styles.stage} numberOfLines={1}>
+            <Text weight="500" color="#626D69" style={styles.stage} numberOfLines={1}>
               Our garden: {stageName}
             </Text>
           </View>

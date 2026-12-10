@@ -15,7 +15,7 @@ import { dayOfPause, maxPauseDays, pauseLength, useExcused, type PauseKind } fro
 import { useSettings } from '@/features/settings/SettingsProvider';
 
 const INK = '#14323B';
-const SUB = '#6C7773';
+const SUB = '#626D69';
 const LAVENDER = '#EEE9F6';
 const PURPLE = '#5B4290';
 const VIOLET = '#8A72C2';
@@ -183,7 +183,7 @@ function Rule({ text }: { text: string }) {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F1F4EC' },
+  screen: { flex: 1, backgroundColor: '#F6F7F3' },
   top: { paddingHorizontal: 18 },
   round: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', boxShadow: CLAY },
   back: { transform: [{ rotate: '180deg' }] },

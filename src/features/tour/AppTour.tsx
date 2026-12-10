@@ -38,9 +38,22 @@ const ALL_STEPS: Step[] = [
   },
   {
     tab: 'index',
+    target: 'strip',
+    title: 'Missed one? Make it up',
+    body: 'Prayers you missed fade here. Tap Make up, pray them and scan your mat, and your saff sees them as made up.',
+  },
+  {
+    tab: 'index',
     target: 'saff',
     title: 'Your saff',
     body: 'The friends you pray with. See who has prayed, and tap Nudge to gently remind anyone who hasn’t yet.',
+  },
+  {
+    tab: 'index',
+    target: 'duas',
+    r: 24,
+    title: 'Ask for dua',
+    body: 'Going through something? Ask your saff to make dua for you, and tap to make dua for theirs.',
   },
   {
     tab: 'gardens',
@@ -54,6 +67,12 @@ const ALL_STEPS: Step[] = [
     target: 'groups',
     title: 'Chat and groups',
     body: 'Message your saff, or start a group for family and friends to see who has prayed today.',
+  },
+  {
+    tab: 'you',
+    target: 'tools',
+    title: 'Your tools',
+    body: 'Tasbih to count dhikr, Qibla to find the direction, and Qada to track and pay back old missed prayers.',
   },
   {
     tab: 'you',
@@ -184,7 +203,14 @@ export function TourProvider({ ready, children }: { ready: boolean; children: Re
         // and then sit it a little way down the screen, clear of the status bar and the header.
         const visibleBottom = screen.current.h - screen.current.bottom - 160;
         if (!next || next.y < screen.current.top + 8 || next.y > visibleBottom) {
-          scrolls.get(s.tab)?.current?.scrollTo({ y: Math.max(0, t.y - screen.current.top - 96), animated: false });
+          // Its layout y is only relative to its parent (a part inside a card would be off), so
+          // measure it with the list at the top, where screen position = position in the list.
+          const list = scrolls.get(s.tab)?.current;
+          list?.scrollTo({ y: 0, animated: false });
+          await frames();
+          const atTop = await measure(t.ref);
+          const y = atTop ? atTop.y : t.y;
+          list?.scrollTo({ y: Math.max(0, y - screen.current.top - 96), animated: false });
           await frames();
           next = await measure(t.ref);
         }

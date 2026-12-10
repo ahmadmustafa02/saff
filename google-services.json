@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "111538280596",
+    "project_id": "saff-62c65",
+    "storage_bucket": "saff-62c65.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:111538280596:android:7534b0c5796e8f043f7c81",
+        "android_client_info": {
+          "package_name": "com.saffapp.android"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBAHjkqMRS34HgTz4RRWLGJps9OI9vatsg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

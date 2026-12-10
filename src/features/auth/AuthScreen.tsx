@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import { StatusBar } from 'expo-status-bar';
@@ -48,7 +49,7 @@ export function AuthScreen({
           <View style={styles.backSpacer} />
         )}
       </View>
-      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <KeyboardAwareScrollView bottomOffset={24} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {scene ?? <OnboardingArt kind={art} height={136} />}
         <View style={styles.heading}>
           <Text variant="title" accessibilityRole="header">
@@ -61,7 +62,7 @@ export function AuthScreen({
           ) : null}
         </View>
         {children}
-      </ScrollView>
+      </KeyboardAwareScrollView>
       <View style={[styles.footer, { paddingBottom: insets.bottom + space.lg }]}>{footer}</View>
     </KeyboardAvoidingView>
   );

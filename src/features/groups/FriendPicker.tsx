@@ -11,7 +11,7 @@ import type { SaffFriend } from '@/features/friends/SaffProvider';
 
 const FLAME = require('@/assets/images/clay/icon-flame.png');
 const INK = '#14323B';
-const SUB = '#6C7773';
+const SUB = '#626D69';
 const GREEN = '#1F8A59';
 
 /**

@@ -3,7 +3,8 @@ import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useRef, useState, type ComponentRef } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path, Rect } from 'react-native-svg';
 
@@ -15,9 +16,9 @@ import { Text } from '@/components/ui/Text';
 import { joinGroup } from '@/features/groups/groups';
 
 const LENGTH = 6;
-const BG = '#F1F4EC';
+const BG = '#F6F7F3';
 const INK = '#14323B';
-const SUB = '#6C7773';
+const SUB = '#626D69';
 const GREEN = '#1F8A59';
 const RED = '#C2453A';
 const MAT = require('@/assets/images/clay/icon-mat.png');
@@ -69,7 +70,7 @@ export default function JoinGroupScreen() {
 
   return (
     <KeyboardAvoidingView style={styles.screen} behavior="padding">
-      <ScrollView contentContainerStyle={[styles.body, { paddingTop: insets.top + 8 }]} keyboardShouldPersistTaps="handled">
+      <KeyboardAwareScrollView bottomOffset={24} contentContainerStyle={[styles.body, { paddingTop: insets.top + 8 }]} keyboardShouldPersistTaps="handled">
         <PressableScale accessibilityRole="button" accessibilityLabel="Close" onPress={() => router.back()} style={styles.round}>
           <Icon name="close" color={INK} size={18} strokeWidth={2.4} />
         </PressableScale>
@@ -140,7 +141,7 @@ export default function JoinGroupScreen() {
             Anyone in the group can find the code at the bottom of their group screen.
           </Text>
         </View>
-      </ScrollView>
+      </KeyboardAwareScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
         <ClayButton title="Join group" disabled={code.length !== LENGTH} loading={busy} onPress={() => join()} />

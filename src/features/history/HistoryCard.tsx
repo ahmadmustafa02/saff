@@ -208,7 +208,11 @@ const C = 2 * Math.PI * (R - STROKE / 2);
 function Ring({ sent, paused }: { sent: number; paused: boolean }) {
   if (sent >= 5) {
     return (
-      <View style={[styles.ring, styles.ringFull]}>
+      <View style={styles.ring}>
+        {/* A vector circle: Android can drop a View's round corners when it redraws, leaving a square. */}
+        <Svg pointerEvents="none" width={R * 2} height={R * 2} style={StyleSheet.absoluteFill}>
+          <Circle cx={R} cy={R} r={R} fill="#F9CF5A" />
+        </Svg>
         <Text style={styles.tick} weight="800" color="#7A4E00">
           ✓
         </Text>
@@ -259,7 +263,6 @@ const styles = StyleSheet.create({
   day: { flex: 1, alignItems: 'center', gap: 5 },
   dayLabel: { fontSize: 12, lineHeight: 15 },
   ring: { width: R * 2, height: R * 2, borderRadius: R, alignItems: 'center', justifyContent: 'center' },
-  ringFull: { backgroundColor: '#F9CF5A' },
   tick: { fontSize: 15, lineHeight: 18 },
   note: { paddingHorizontal: 8 },
   qada: { gap: 2, padding: 14, borderRadius: 18, backgroundColor: colors.accentSoft },

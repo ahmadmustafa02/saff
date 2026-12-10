@@ -28,7 +28,7 @@ const DAY: Theme = {
   bg: '#FBF8EF',
   bg2: '#EEF4E8',
   ink: '#14323B',
-  sub: '#6C7773',
+  sub: '#626D69',
   glow: '#FFEFC4',
   track: '#FFFFFF',
   trackLine: '#DCE5D8',

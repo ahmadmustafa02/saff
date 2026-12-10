@@ -3,7 +3,7 @@ import * as Haptics from "expo-haptics";
 import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -43,7 +43,7 @@ export default function SentScreen() {
   const madeUp = madeup === "1";
   const insets = useSafeAreaInsets();
   const { sent } = useToday();
-  const { windows, now } = usePrayerDay();
+  const { windows, now } = usePrayerDay(15000);
   // After a make-up: the next missed prayer, in order, if there is one.
   // Worked out once, so the screen doesn't shift when the logs refresh.
   const [next] = useState(() =>
@@ -79,13 +79,13 @@ export default function SentScreen() {
       <CelebrateBackdrop petals raysTop={insets.top + 110} />
 
       <View style={styles.center}>
-        <Animated.View entering={jumpIn} style={styles.hero}>
+        <Animated.View entering={Platform.OS === "web" ? undefined : jumpIn} style={styles.hero}>
           <Hop>
             <Noor pose="cheer" height={230} still />
           </Hop>
         </Animated.View>
 
-        <Animated.View entering={riseIn(500)} style={styles.head}>
+        <Animated.View entering={Platform.OS === "web" ? undefined : riseIn(500)} style={styles.head}>
           <Text
             style={styles.big}
             weight="800"
@@ -108,7 +108,7 @@ export default function SentScreen() {
           </Text>
         </Animated.View>
 
-        <Animated.View entering={riseIn(750)} style={styles.reward}>
+        <Animated.View entering={Platform.OS === "web" ? undefined : riseIn(750)} style={styles.reward}>
           <Reward
             src={FLOWERS}
             value={`${planted} of 5`}
@@ -122,7 +122,7 @@ export default function SentScreen() {
           />
         </Animated.View>
 
-        <Animated.View entering={riseIn(1000)}>
+        <Animated.View entering={Platform.OS === "web" ? undefined : riseIn(1000)}>
           <Text
             style={styles.sub}
             weight="500"
@@ -138,7 +138,7 @@ export default function SentScreen() {
         </Animated.View>
       </View>
 
-      <Animated.View entering={riseIn(1250)} style={styles.ctas}>
+      <Animated.View entering={Platform.OS === "web" ? undefined : riseIn(1250)} style={styles.ctas}>
         {next ? (
           <ClayButton
             title={`Scan for ${PRAYER_LABEL[next.name]}`}

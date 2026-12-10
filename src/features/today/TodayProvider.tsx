@@ -7,6 +7,7 @@ import { currentPrayerDayKey, type PrayerName, type PrayerWindow } from '@/featu
 import { useNow } from '@/features/prayer/usePrayerDay';
 import { useSettings } from '@/features/settings/SettingsProvider';
 import { kv } from '@/features/settings/storage';
+import { DEV_SENT } from '@/lib/devPreview';
 import { localDateKey } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
 
@@ -180,7 +181,7 @@ export function TodayProvider({ children }: { children: ReactNode }) {
   );
 
   // Signed out: show nothing, without a reset render.
-  const visible = userId ? sent : EMPTY;
+  const visible = userId ? sent : (DEV_SENT ?? EMPTY);
   const visibleMadeUp = userId ? madeUp : NONE;
   const value = useMemo(
     () => ({ sent: visible, madeUp: visibleMadeUp, pending, markSent, unmarkSent }),

@@ -45,3 +45,7 @@ example
 # Gradle caches inside local modules
 **/android/.gradle/
 **/android/build/
+
+# EAS signing (never commit)
+credentials.json
+credentials/

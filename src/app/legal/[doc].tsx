@@ -21,7 +21,7 @@ const PRIVACY: Section[] = [
   },
   {
     h: 'What we store',
-    p: 'Your account (email or Google sign-in), your name, @username, city, whether you are a brother or sister (if you choose to say), and the times you sent each prayer, including prayers you made up. Friends, groups, Quran khatams, messages and nudges you create, and anyone you block or report. A push token so we can send you notifications.',
+    p: 'Your account (email or Google sign-in), your name, @username, city, whether you are a brother or sister (if you choose to say), and the times you sent each prayer, including prayers you made up. Friends, groups, Quran khatams, messages, nudges and dua requests you create (and which requests you made dua for), and anyone you block or report. A push token so we can send you notifications.',
   },
   {
     h: 'What stays on your phone',
@@ -73,7 +73,7 @@ const DELETE: Section[] = [
   },
   {
     h: 'What is deleted',
-    p: 'Your profile, @username, avatar, prayer times you sent, friendships, friend requests, nudges, messages, group memberships and push tokens. Nothing is kept.',
+    p: 'Your profile, @username, avatar, prayer times you sent, friendships, friend requests, nudges, dua requests, messages, group memberships and push tokens. Nothing is kept.',
   },
   { h: 'What is never stored', p: 'Prayer photos never leave your phone, so there is nothing to delete on our side.' },
 ];
@@ -87,7 +87,7 @@ const INTRO = {
 const POSE: Record<keyof typeof TITLES, NoorPose> = { privacy: 'idle', terms: 'wave', delete: 'worry' };
 
 const INK = '#14323B';
-const SUB = '#6C7773';
+const SUB = '#626D69';
 const GREEN = '#1F8A59';
 const CLAY = '0 1px 2px rgba(20,40,30,0.04), 0 10px 26px rgba(20,40,30,0.07)';
 
@@ -170,7 +170,7 @@ export default function LegalScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F1F4EC' },
+  screen: { flex: 1, backgroundColor: '#F6F7F3' },
   top: { paddingHorizontal: 18 },
   round: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', boxShadow: CLAY },
   body: { paddingHorizontal: 18, gap: 12 },

@@ -307,8 +307,14 @@ type MessageRow = {
 };
 
 /** Group chat, live, with optimistic sending. */
+/** Last messages seen per group chat, so reopening it shows them at once instead of a spinner. */
+const groupThreadCache = new Map<string, GroupMessage[]>();
+
 export function useGroupThread(groupId: string, me: string | null) {
-  const [messages, setMessages] = useState<GroupMessage[] | null>(null);
+  const [messages, setMessages] = useState<GroupMessage[] | null>(() => groupThreadCache.get(groupId) ?? null);
+  useEffect(() => {
+    if (messages) groupThreadCache.set(groupId, messages.filter((m) => !m.pending));
+  }, [messages, groupId]);
 
   useEffect(() => {
     if (!me) return;

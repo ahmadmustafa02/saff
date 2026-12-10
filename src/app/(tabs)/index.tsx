@@ -12,18 +12,22 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { readAvatar } from '@/features/avatar/model';
 import { UserAvatar } from '@/features/avatar/UserAvatar';
 import { useExcused } from '@/features/excused/ExcusedProvider';
+import { DuaSection } from '@/features/duas/DuaSection';
 import { RequestsBanner } from '@/features/friends/RequestsBanner';
 import { useSaff } from '@/features/friends/SaffProvider';
 import { usePendingInvite } from '@/features/friends/usePendingInvite';
 import { useMilestoneCheck } from '@/features/gardens/useMilestoneCheck';
 import { useMyStreak } from '@/features/gardens/useMyStreak';
 import { useIntroDone } from '@/features/intro/IntroContext';
+import { RecapTeaser } from '@/features/recap/RecapTeaser';
+import { wrappedSeason } from '@/features/wrapped/wrapped';
+import { WrappedTeaser } from '@/features/wrapped/WrappedTeaser';
 import type { PrayerName } from '@/features/prayer/times';
 import { usePrayerDay } from '@/features/prayer/usePrayerDay';
 import { ramadanDay } from '@/features/ramadan/hijri';
 import { RamadanCard } from '@/features/ramadan/RamadanCard';
 import { useSettings } from '@/features/settings/SettingsProvider';
-import { AyahCard } from '@/features/today/AyahCard';
+import { HadithCard } from '@/features/today/HadithCard';
 import { MakeUpSheet } from '@/features/today/MakeUpSheet';
 import { PrayerStrip } from '@/features/today/PrayerStrip';
 import { SaffList } from '@/features/today/SaffList';
@@ -60,10 +64,13 @@ const DEMO_FRIENDS: SaffFriend[] = [
 export default function TodayScreen() {
   const insets = useSafeAreaInsets();
   const { tabBarBottom } = useFloatingInsets();
-  const { now, windows, open, next, sky } = usePrayerDay();
+  // The page only needs a coarse clock; the countdown cards below tick every second on their own,
+  // so the whole screen doesn't re-render each second.
+  const { now, windows, open, next, sky } = usePrayerDay(15000);
   const { sent, madeUp } = useToday();
   const [makeUp, setMakeUp] = useState<PrayerName[]>([]);
   const { settings, prayer } = useSettings();
+  const season = wrappedSeason(now, settings.hijriOffset);
   const { friends, loading: saffLoading } = useSaff();
   const { profile } = useAuth();
   usePendingInvite();
@@ -83,6 +90,7 @@ export default function TodayScreen() {
   const skyTarget = useTourTarget('sky');
   const stripTarget = useTourTarget('strip');
   const saffTarget = useTourTarget('saff');
+  const duaTarget = useTourTarget('duas');
   const tourStep = useTourStep();
   const canScan = !!open && !sent[open.name] && !pausedNow;
   const demoScan = tourStep === 'sky' && !canScan;
@@ -122,13 +130,13 @@ export default function TodayScreen() {
               {demoScan ? (
                 <SkyCard now={demoWindow.start} open={demoWindow} next={null} sky={sky} sent={{}} paused={false} />
               ) : (
-                <SkyCard now={now} open={open} next={next} sky={sky} sent={sent} paused={!!pausedNow} />
+                <LiveSkyCard sent={sent} paused={!!pausedNow} />
               )}
             </Animated.View>
             {/* Only during Ramadan, so it never leaves an empty gap. */}
             {ramadanDay(now, settings.hijriOffset) !== null ? (
               <Animated.View entering={FadeInDown.duration(520).delay(80)}>
-                <RamadanCard now={now} windows={windows} prayer={prayer} offset={settings.hijriOffset} />
+                <LiveRamadanCard prayer={prayer} offset={settings.hijriOffset} />
               </Animated.View>
             ) : null}
             <Animated.View {...stripTarget} entering={FadeInDown.duration(520).delay(120)}>
@@ -138,8 +146,26 @@ export default function TodayScreen() {
             <Animated.View {...saffTarget} entering={FadeInDown.duration(520).delay(200)}>
               <SaffList friends={demoSaff ? DEMO_FRIENDS : friends} open={demoSaff ? (open ?? demoWindow) : open} loading={saffLoading && !demoSaff} />
             </Animated.View>
-            <Animated.View entering={FadeInDown.duration(520).delay(280)}>
-              <AyahCard now={now} />
+            {/* December, or the end of Ramadan: your Year / Ramadan in Saff. */}
+            {season ? (
+              <Animated.View entering={FadeInDown.duration(520).delay(220)}>
+                <WrappedTeaser mode={season} offset={settings.hijriOffset} />
+              </Animated.View>
+            ) : null}
+            {/* Friday to Sunday: the saff's week, ready to share. */}
+            {friends.length && [5, 6, 0].includes(now.getDay()) ? (
+              <Animated.View entering={FadeInDown.duration(520).delay(240)}>
+                <RecapTeaser />
+              </Animated.View>
+            ) : null}
+            {/* Shown to new users during the tour too, so it can point at it. */}
+            {friends.length || tourStep === 'duas' ? (
+              <Animated.View {...duaTarget} entering={FadeInDown.duration(520).delay(260)}>
+                <DuaSection />
+              </Animated.View>
+            ) : null}
+            <Animated.View entering={FadeInDown.duration(520).delay(300)}>
+              <HadithCard now={now} />
             </Animated.View>
           </>
         ) : null}
@@ -167,3 +193,14 @@ const styles = StyleSheet.create({
   },
   flame: { width: 18, height: 22 },
 });
+
+/** The sky card with its own one-second clock, so only it re-renders for the countdown. */
+function LiveSkyCard({ sent, paused }: { sent: Parameters<typeof SkyCard>[0]['sent']; paused: boolean }) {
+  const { now, open, next, sky } = usePrayerDay();
+  return <SkyCard now={now} open={open} next={next} sky={sky} sent={sent} paused={paused} />;
+}
+
+function LiveRamadanCard({ prayer, offset }: { prayer: Parameters<typeof RamadanCard>[0]['prayer']; offset: number }) {
+  const { now, windows } = usePrayerDay();
+  return <RamadanCard now={now} windows={windows} prayer={prayer} offset={offset} />;
+}

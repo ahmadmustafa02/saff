@@ -299,9 +299,9 @@ export default function TasbihScreen() {
   );
 }
 
-const BG = '#F1F4EC';
+const BG = '#F6F7F3';
 const INK = '#14323B';
-const SUB = '#6C7773';
+const SUB = '#626D69';
 const GREEN = '#1F8A59';
 const GREEN_DARK = '#14693F';
 const CARD = '0 1px 2px rgba(20,40,30,0.04), 0 10px 26px rgba(20,40,30,0.07)';

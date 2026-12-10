@@ -24,7 +24,7 @@ const LANTERN = require('@/assets/images/clay/noor-idle.png');
 const FLAME = require('@/assets/images/clay/icon-flame.png');
 
 const INK = '#14323B';
-const SUB = '#6C7773';
+const SUB = '#626D69';
 const GREEN = '#1F8A59';
 
 /** Conversations with your saff and your groups. Friends only. */
@@ -239,12 +239,12 @@ function GroupActions() {
   return (
     <View>
       <ActionRow label="Start a new group" onPress={() => router.push('/group/new')}>
-        <Svg width={20} height={20} viewBox="0 0 24 24">
+        <Svg pointerEvents="none" width={20} height={20} viewBox="0 0 24 24">
           <Path d="M12 5v14M5 12h14" stroke={GREEN} strokeWidth={2.6} strokeLinecap="round" />
         </Svg>
       </ActionRow>
       <ActionRow label="Join with a code" line onPress={() => router.push('/group/join')}>
-        <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={GREEN} strokeWidth={2.2} strokeLinecap="round">
+        <Svg pointerEvents="none" width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={GREEN} strokeWidth={2.2} strokeLinecap="round">
           <Circle cx={8} cy={12} r={4} />
           <Path d="M12 12h9M18 12v3M21 12v2" />
         </Svg>

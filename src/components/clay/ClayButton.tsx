@@ -52,7 +52,7 @@ export function ClayButton({
         onPress={onPress}
         style={[styles.ghost, style]}>
         <Animated.View style={ghostFace}>
-          <Text style={styles.ghostText} weight="700" color="#6C7773">
+          <Text style={styles.ghostText} weight="700" color="#626D69">
             {title}
           </Text>
         </Animated.View>

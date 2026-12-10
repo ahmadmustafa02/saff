@@ -1,28 +1,33 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 
 import { Noor } from '@/components/clay/ClayScene';
 import { useToast } from '@/components/Toast';
+import { ConfirmSheet } from '@/components/ui/ConfirmSheet';
 import { Icon } from '@/components/ui/Icon';
+import { OptionsSheet } from '@/components/ui/OptionsSheet';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { UserAvatar } from '@/features/avatar/UserAvatar';
 import { EmojiPanel, EmojiToggle, useEmojiPanel } from '@/features/chat/EmojiPanel';
 import { formatChatTime, reportUser } from '@/features/chat/chat';
+import { ChatWallpaper, useChatWallpaper } from '@/features/chat/wallpapers';
+import { WallpaperSheet } from '@/features/chat/WallpaperSheet';
 import { useGroups, useGroupThread, useGroupToday, type GroupMessage } from '@/features/groups/groups';
 import { avatarColors } from '@/lib/avatar';
 
 const NOOR_IDLE = require('@/assets/images/clay/noor-idle.png');
 const FLAME = require('@/assets/images/clay/icon-flame.png');
-const BG = '#F1F4EC';
+const BG = '#F6F7F3';
 const INK = '#14323B';
-const SUB = '#6C7773';
+const SUB = '#626D69';
 const GREEN = '#1F8A59';
 
 /** Group chat for members only: who said what, with a small face and name on each run of messages. */
@@ -38,6 +43,9 @@ export default function GroupChatScreen() {
   const toast = useToast();
   const [draft, setDraft] = useState('');
   const emoji = useEmojiPanel();
+  const [wallpaper, setWallpaper] = useChatWallpaper(`group:${id}`);
+  const [picking, setPicking] = useState(false);
+  const onWall = wallpaper.id !== 'plain';
   const names = new Map((members ?? []).map((m) => [m.id, m.name]));
   const name = group?.name || nameParam || 'Group chat';
   const count = group?.members ?? members?.length ?? null;
@@ -54,33 +62,18 @@ export default function GroupChatScreen() {
     }
   };
 
+  const [held, setHeld] = useState<GroupMessage | null>(null);
+  const [confirm, setConfirm] = useState<{ kind: 'delete' | 'report'; m: GroupMessage } | null>(null);
   const onLongPress = (m: GroupMessage) => {
-    if (m.pending) return;
-    if (m.sender === me) {
-      Alert.alert('Delete this message?', 'It will be removed for everyone.', [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Delete', style: 'destructive', onPress: () => remove(m.id) },
-      ]);
-      return;
-    }
-    const who = names.get(m.sender) ?? 'this member';
-    Alert.alert(`Report ${who}?`, 'Our team will review this message. They won’t know you reported them.', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Report',
-        style: 'destructive',
-        onPress: () =>
-          reportUser(m.sender, `Group message reported (group ${id})`)
-            .then(() => toast.show({ message: 'Thanks. We’ll take a look.' }))
-            .catch(() => toast.show({ message: 'Couldn’t report' })),
-      },
-    ]);
+    if (!m.pending) setHeld(m);
   };
+  const heldWho = held ? (names.get(held.sender) ?? 'this member') : '';
 
   const list = messages ? [...messages].reverse() : [];
 
   return (
-    <KeyboardAvoidingView style={styles.screen} behavior="padding">
+    <KeyboardAvoidingView style={[styles.screen, { backgroundColor: wallpaper.bg }]} behavior="padding">
+      <ChatWallpaper wallpaper={wallpaper} />
       <View style={[styles.header, { paddingTop: insets.top + 6 }]}>
         <PressableScale accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={styles.round}>
           <View style={styles.flip}>
@@ -116,10 +109,21 @@ export default function GroupChatScreen() {
             </View>
           </View>
         </PressableScale>
+        <PressableScale accessibilityRole="button" accessibilityLabel="Chat wallpaper" onPress={() => setPicking(true)} style={styles.round}>
+          <Svg pointerEvents="none" width={20} height={20} viewBox="0 0 24 24">
+            <Path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4.4-4-8.2-9-8.2z" stroke={INK} strokeWidth={1.9} fill="none" strokeLinejoin="round" />
+            <Circle cx={7.5} cy={11} r={1.4} fill={INK} />
+            <Circle cx={10.5} cy={7.2} r={1.4} fill={INK} />
+            <Circle cx={15.2} cy={7.8} r={1.4} fill={INK} />
+          </Svg>
+        </PressableScale>
       </View>
 
       {messages === null ? (
-        <ActivityIndicator color={GREEN} style={styles.loading} />
+        // Only shows if loading is slow, so a quick open never flashes a spinner.
+        <Animated.View entering={FadeIn.delay(350).duration(200)} style={styles.loadingWrap}>
+          <ActivityIndicator color={GREEN} />
+        </Animated.View>
       ) : messages.length === 0 ? (
         <View style={styles.emptyWrap}>
           <View style={styles.empty}>
@@ -135,6 +139,7 @@ export default function GroupChatScreen() {
           </View>
         </View>
       ) : (
+        <Animated.View entering={FadeIn.duration(220)} style={styles.listWrap}>
         <FlatList
           data={list}
           inverted
@@ -163,8 +168,8 @@ export default function GroupChatScreen() {
                 onLongPress={() => onLongPress(m)}
                 pressedScale={0.98}
                 accessibilityHint={mine ? 'Long press to delete' : 'Long press to report'}
-                style={[styles.bubble, mine ? styles.mine : styles.theirs, lastOfRun && (mine ? styles.mineTail : styles.theirsTail), m.pending && styles.pending]}>
-                <Text style={styles.body} weight="500" color={mine ? '#FFFFFF' : INK}>
+                style={[styles.bubble, mine ? [styles.mine, wallpaper.mine && { backgroundColor: wallpaper.mine.bg }] : styles.theirs, lastOfRun && (mine ? styles.mineTail : styles.theirsTail), m.pending && styles.pending]}>
+                <Text style={styles.body} weight="500" color={mine ? (wallpaper.mine?.text ?? '#FFFFFF') : INK}>
                   {m.body}
                 </Text>
               </PressableScale>
@@ -172,7 +177,7 @@ export default function GroupChatScreen() {
             return (
               <Animated.View entering={m.pending ? FadeIn.duration(160) : undefined}>
                 {showTime ? (
-                  <Text style={styles.timeSep} weight="700" color={SUB} align="center">
+                  <Text style={[styles.timeSep, onWall && styles.timePill]} weight="700" color={onWall ? '#5F6B66' : SUB} align="center">
                     {formatChatTime(m.createdAt)}
                   </Text>
                 ) : null}
@@ -183,7 +188,7 @@ export default function GroupChatScreen() {
                     <View style={styles.faceSlot}>{lastOfRun ? <UserAvatar userId={m.sender} name={who} size={30} /> : null}</View>
                     <View style={styles.theirCol}>
                       {firstOfRun ? (
-                        <Text style={styles.sender} weight="800" color={avatarColors(m.sender).fg} numberOfLines={1}>
+                        <Text style={[styles.sender, wallpaper.dark && styles.senderPill]} weight="800" color={avatarColors(m.sender).fg} numberOfLines={1}>
                           {who}
                         </Text>
                       ) : null}
@@ -195,6 +200,7 @@ export default function GroupChatScreen() {
             );
           }}
         />
+        </Animated.View>
       )}
 
       <View style={[styles.composer, { paddingBottom: emoji.open ? 10 : insets.bottom + 10 }]}>
@@ -217,7 +223,7 @@ export default function GroupChatScreen() {
           haptic="light"
           onPress={onSend}
           style={[styles.send, !draft.trim() && styles.sendOff]}>
-          <Svg width={20} height={20} viewBox="0 0 24 24">
+          <Svg pointerEvents="none" width={20} height={20} viewBox="0 0 24 24">
             <Path d="M12 19V5M6 11l6-6 6 6" stroke="#FFFFFF" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" fill="none" />
           </Svg>
         </PressableScale>
@@ -227,6 +233,35 @@ export default function GroupChatScreen() {
           <EmojiPanel onPick={(e) => setDraft((d) => d + e)} />
         </View>
       ) : null}
+      <WallpaperSheet open={picking} current={wallpaper} onPick={setWallpaper} onClose={() => setPicking(false)} />
+      <OptionsSheet
+        open={!!held}
+        title={held?.sender === me ? 'Your message' : `${heldWho}’s message`}
+        onClose={() => setHeld(null)}
+        options={
+          held?.sender === me
+            ? [{ emoji: '🗑️', title: 'Delete', hint: 'Removed for everyone', danger: true, onPress: () => held && setConfirm({ kind: 'delete', m: held }) }]
+            : [{ emoji: '🚩', title: 'Report this message', hint: 'Our team will review it', danger: true, onPress: () => held && setConfirm({ kind: 'report', m: held }) }]
+        }
+      />
+      <ConfirmSheet
+        open={!!confirm}
+        icon={confirm?.kind === 'report' ? 'bell' : 'close'}
+        title={confirm?.kind === 'report' ? 'Report this message?' : 'Delete this message?'}
+        message={confirm?.kind === 'report' ? 'Our team will review it. They won’t know you reported them.' : 'It will be removed for everyone.'}
+        confirmTitle={confirm?.kind === 'report' ? 'Report' : 'Delete'}
+        danger
+        onClose={() => setConfirm(null)}
+        onConfirm={async () => {
+          const c = confirm;
+          setConfirm(null);
+          if (!c) return;
+          if (c.kind === 'delete') return remove(c.m.id);
+          await reportUser(c.m.sender, `Group message reported (group ${id}): ${c.m.body}`.slice(0, 500))
+            .then(() => toast.show({ message: 'Thanks. We’ll take a look.', tone: 'success' }))
+            .catch(() => toast.show({ message: 'Couldn’t report', tone: 'error' }));
+        }}
+      />
     </KeyboardAvoidingView>
   );
 }
@@ -253,7 +288,8 @@ const styles = StyleSheet.create({
   headerSub: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   headerSubText: { fontSize: 13, lineHeight: 18 },
   headerFlame: { width: 11, height: 13 },
-  loading: { marginTop: 48 },
+  loadingWrap: { flex: 1, justifyContent: 'center' },
+  listWrap: { flex: 1 },
   list: { paddingHorizontal: 14, paddingVertical: 14, gap: 3, flexGrow: 1 },
   emptyWrap: { flex: 1, justifyContent: 'center', padding: 16 },
   empty: {
@@ -283,6 +319,8 @@ const styles = StyleSheet.create({
   eventFlame: { width: 12, height: 15 },
   eventText: { fontSize: 13, lineHeight: 18 },
   timeSep: { fontSize: 12.5, lineHeight: 17, marginVertical: 8 },
+  timePill: { alignSelf: 'center', paddingHorizontal: 10, paddingVertical: 2, borderRadius: 10, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.88)' },
+  senderPill: { alignSelf: 'flex-start', paddingHorizontal: 8, borderRadius: 8, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.9)' },
   theirRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
   faceSlot: { width: 30 },
   theirCol: { flex: 1, minWidth: 0 },

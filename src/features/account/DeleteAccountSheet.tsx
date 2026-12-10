@@ -23,7 +23,7 @@ const FLAME = require('@/assets/images/clay/icon-flame.png');
 const FLOWERS = require('@/assets/images/clay/flowers-pink.png');
 const NOOR_H = 128;
 const INK = '#14323B';
-const SUB = '#6C7773';
+const SUB = '#626D69';
 const RED = '#C2453A';
 
 /**

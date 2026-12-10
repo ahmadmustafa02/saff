@@ -11,6 +11,10 @@ const FIRST_SCREEN = [
   require('@/assets/images/clay/noor-x-arm.png'),
   require('@/assets/images/clay/noor-flower.png'),
   require('@/assets/images/clay/noor-idle.png'),
+  require('@/assets/images/clay/noor-wave.png'),
+  require('@/assets/images/clay/noor-cheer.png'),
+  require('@/assets/images/clay/noor-sleep.png'),
+  require('@/assets/images/clay/noor-worry.png'),
   require('@/assets/images/clay/cloud-1.png'),
   require('@/assets/images/clay/cloud-2.png'),
   require('@/assets/images/clay/cloud-3.png'),
@@ -23,7 +27,7 @@ const FIRST_SCREEN = [
 ];
 
 /** Loads the first screen's art, but never holds the app up for more than `maxMs`. */
-export function preloadFirstScreen(maxMs = 2500): Promise<void> {
+export function preloadFirstScreen(maxMs = 4000): Promise<void> {
   const load =
     Platform.OS === 'web'
       ? Image.prefetch(FIRST_SCREEN.map((m) => Asset.fromModule(m).uri)).then(() => undefined)

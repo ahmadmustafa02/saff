@@ -31,6 +31,8 @@ When you pray, scan your prayer mat. Your saff (your circle of friends) sees tha
 • Streaks with each friend. Pray all five together and your shared garden grows
 • Missed a prayer? Make it up (qada) and your day still counts
 • Nudge a friend who hasn't prayed yet
+• Ask your saff for dua, and make dua for theirs
+• Hadith of the day, Qibla compass, and a weekly saff recap to share
 • Groups for family, friends or your masjid, with group chat
 • Quran khatam groups: share the 30 juz between you
 • Fajr alarm that wakes you up properly
@@ -95,7 +97,7 @@ Data types collected, all **required** unless noted, all **not shared**, all **p
 | Personal info | Other info | Brother/sister (optional) |
 | Personal info | Political or religious beliefs | Your prayer log shows you pray. Declaring it is the safe choice. |
 | Messages | Other in-app messages | Chat between friends and groups |
-| App activity | Other user-generated content | Groups, khatams, nudges |
+| App activity | Other user-generated content | Groups, khatams, nudges, dua requests |
 | App activity | Other actions | Times you sent each prayer, made-up prayers, streak pauses (dates only) |
 | Device or other IDs | Device or other IDs | Push notification token |
 

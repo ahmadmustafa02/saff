@@ -141,7 +141,7 @@ export function heroTextColors(period: SkyPeriod) {
         glassBorder: 'rgba(255,255,255,0.18)',
       }
     : {
-        primary: '#111113',
+        primary: '#14323B',
         secondary: '#3F4247',
         glass: 'rgba(255,255,255,0.6)',
         glassBorder: 'rgba(255,255,255,0.9)',

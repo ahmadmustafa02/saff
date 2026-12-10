@@ -2,7 +2,8 @@ import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
-import { BackHandler, KeyboardAvoidingView, Platform, StyleSheet, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
+import { BackHandler, Platform, StyleSheet, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
+import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
 import Animated, {
   Easing,
   cancelAnimation,
@@ -37,9 +38,9 @@ const NOOR = {
 const POSES = ['wave', 'flower', 'cheer'] as const;
 
 const SLIDES = [
-  { title: 'Pray together,\ngrow together', body: 'I’m Noor. Your saff keeps each other on time, one prayer at a time.' },
-  { title: 'Scan your mat\nafter you pray', body: 'A quick scan marks the prayer. It’s checked on your phone and never uploaded.' },
-  { title: 'Watch your\ngarden grow', body: 'Every prayer plants a flower. Pray all five with a friend and your garden blooms.' },
+  { title: 'Pray together,\ngrow together', body: 'Add your friends and see who has prayed. A gentle nudge keeps everyone on time.' },
+  { title: 'Scan your mat\nafter you pray', body: 'A quick scan ticks off the prayer. The photo stays on your phone and is never uploaded.' },
+  { title: 'Keep your streak\ntogether', body: 'Pray all five every day to grow your streak and a garden with your friends.' },
 ];
 
 /*
@@ -126,9 +127,14 @@ export default function WelcomeScreen() {
   useEffect(() => {
     if (awake) cardIn.set(withDelay(420, withTiming(1, { duration: 640, easing: EASE })));
   }, [awake, cardIn]);
+  // The keyboard pushes the card (and the scene on it) up so the fields stay in view. On short
+  // screens it stops when the card's top reaches the status bar.
+  const keyboard = useReanimatedKeyboardAnimation();
+  const topInset = insets.top;
+  const lift = useDerivedValue(() => Math.min(-keyboard.height.get(), Math.max(0, height - cardH.get() - topInset - 8)));
   const cardStyle = useAnimatedStyle(() => ({
     height: cardH.get(),
-    transform: [{ translateY: (1 - cardIn.get()) * (cardH.get() + 60) }],
+    transform: [{ translateY: (1 - cardIn.get()) * (cardH.get() + 60) - lift.get() }],
   }));
   const flyStyle = useAnimatedStyle(() => ({ opacity: cardIn.get() }));
 
@@ -139,6 +145,7 @@ export default function WelcomeScreen() {
       if (mode === 'slides') showSlide(index - 1);
       else if (mode === 'join') setMode('slides');
       else if (mode === 'verify') setMode('signup');
+      else if (mode === 'forgot') setMode('signin');
       else setMode('join');
       return true;
     });
@@ -158,7 +165,7 @@ export default function WelcomeScreen() {
   const padBottom = Math.max(CARD_PAD_BOTTOM, insets.bottom + 14);
 
   // The scene sits on the card's top edge.
-  const sceneY = useDerivedValue(() => height - cardH.get() - CARD_LINE * s);
+  const sceneY = useDerivedValue(() => height - cardH.get() - CARD_LINE * s - lift.get());
   const sceneStyle = useAnimatedStyle(() => ({ transform: [{ translateY: sceneY.get() }, { scale: s }] }));
   // The sky picture keeps its bottom where the design has it, and grows just enough to reach the top
   // of taller screens (no seam where the picture would end).
@@ -181,9 +188,8 @@ export default function WelcomeScreen() {
   };
 
   return (
-    <KeyboardAvoidingView
+    <View
       style={styles.screen}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       onLayout={(e) => setHeight(Math.round(e.nativeEvent.layout.height))}>
       <StatusBar style="dark" />
 
@@ -233,7 +239,7 @@ export default function WelcomeScreen() {
           <PressableScale
             accessibilityRole="button"
             accessibilityLabel="Back"
-            onPress={() => setMode(mode === 'join' ? 'slides' : mode === 'verify' ? 'signup' : 'join')}
+            onPress={() => setMode(mode === 'join' ? 'slides' : mode === 'verify' ? 'signup' : mode === 'forgot' ? 'signin' : 'join')}
             style={styles.back}>
             <View style={styles.backIcon}>
               <Icon name="chevron" size={16} strokeWidth={2.6} color="#3B4A47" />
@@ -241,7 +247,7 @@ export default function WelcomeScreen() {
           </PressableScale>
         ) : null}
       </Animated.View>
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 
@@ -349,10 +355,11 @@ function Dot({ on }: { on: boolean }) {
 }
 
 const INK = '#14323B';
-const SUB = '#6C7773';
+const SUB = '#626D69';
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#78CBF7', overflow: 'hidden' },
+  // On the web, 'clip' (not 'hidden') so focusing a field can't scroll the whole scene sideways.
+  screen: { flex: 1, backgroundColor: '#78CBF7', overflow: (Platform.OS === 'web' ? 'clip' : 'hidden') as 'hidden' },
   waiting: { flex: 1, backgroundColor: colors.bg },
   scene: { position: 'absolute', left: 0, top: 0, width: DW, height: DH, transformOrigin: 'top left' },
   hero: { position: 'absolute' },
@@ -386,6 +393,6 @@ const styles = StyleSheet.create({
   body: { fontSize: 15.5, lineHeight: 21, letterSpacing: 0, marginTop: 8 },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: 6, marginBottom: 18 },
   dot: { height: 8, borderRadius: 9 },
-  back: { position: 'absolute', left: 16, top: 16, width: 36, height: 36, borderRadius: 18, backgroundColor: '#F1F5EC', alignItems: 'center', justifyContent: 'center' },
+  back: { position: 'absolute', left: 16, top: 16, width: 36, height: 36, borderRadius: 18, backgroundColor: '#F6F7F3', alignItems: 'center', justifyContent: 'center' },
   backIcon: { transform: [{ rotate: '180deg' }] },
 });

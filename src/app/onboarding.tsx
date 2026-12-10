@@ -2,7 +2,8 @@ import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Share, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, Share, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import Animated, {
   FadeIn,
   FadeInDown,
@@ -169,7 +170,7 @@ export default function OnboardingScreen({ initialStep = 0 }: { initialStep?: nu
   const customPlace = place && !PRESET_CITIES.some((c) => c.city === place.city) ? place : null;
 
   return (
-    <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={styles.screen} behavior="padding">
       <StatusBar style="dark" />
       <View style={[styles.topBar, { paddingTop: insets.top + space.sm }]}>
         {index > 0 ? (
@@ -184,7 +185,7 @@ export default function OnboardingScreen({ initialStep = 0 }: { initialStep?: nu
         <ProgressBar value={(index + 1) / STEPS.length} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <KeyboardAwareScrollView bottomOffset={24} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {/* The name step opens big: Noor holding a name tag that fills in as you type. Later steps
             use a calm header, Noor beside the title, hopping each time you move on. */}
         {step === 'name' ? (
@@ -384,7 +385,7 @@ export default function OnboardingScreen({ initialStep = 0 }: { initialStep?: nu
             </>
           ) : null}
         </Animated.View>
-      </ScrollView>
+      </KeyboardAwareScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + space.lg }]}>
         {step === 'reminders' ? (

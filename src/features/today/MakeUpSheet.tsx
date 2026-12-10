@@ -30,7 +30,7 @@ export function MakeUpSheet({ prayers, onClose }: { prayers: PrayerName[]; onClo
           <Text style={styles.title} weight="800" color="#14323B" align="center">
             Make up {joinNames(labels)}?
           </Text>
-          <Text style={styles.text} weight="500" color="#6C7773" align="center">
+          <Text style={styles.text} weight="500" color="#626D69" align="center">
             {many
               ? 'Pray them in order, one scan each. Your saff will see them as made up.'
               : 'Missed prayers should be made up as soon as you can. Your saff will see it as made up.'}

@@ -6,13 +6,13 @@ import { Easing } from 'react-native-reanimated';
  * Every text colour here passes 4.5:1 on the surface it is used on.
  */
 export const colors = {
-  bg: '#F1F5EC',
+  bg: '#F6F7F3',
   surface: '#FFFFFF',
   surfaceMuted: '#ECECE9',
   hairline: 'rgba(0,0,0,0.06)',
 
-  text: '#111113',
-  textSecondary: '#6B6B70',
+  text: '#14323B',
+  textSecondary: '#626D69',
   textOnSky: '#4F5257',
   textInverse: '#FFFFFF',
   textInverseSecondary: 'rgba(255,255,255,0.72)',

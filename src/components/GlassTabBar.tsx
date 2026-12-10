@@ -1,9 +1,10 @@
+import { Image } from 'expo-image';
 import type { Tabs } from 'expo-router';
 import { type ComponentProps, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
-import { Icon, type IconName } from '@/components/ui/Icon';
+import type { IconName } from '@/components/ui/Icon';
 import { PressableScale } from '@/components/ui/PressableScale';
 import { Text } from '@/components/ui/Text';
 import { useFloatingInsets } from '@/hooks/useFloatingInsets';
@@ -18,10 +19,18 @@ const ICONS: Record<string, IconName> = {
   you: 'you',
 };
 
-const GREEN = '#1F8A59';
+/** Clay pictures for the tabs, in the same style as the rest of the app's art. */
+const CLAY: Record<string, number> = {
+  index: require('@/assets/images/clay/icon-sun.png'),
+  gardens: require('@/assets/images/clay/tree.png'),
+  chat: require('@/assets/images/clay/tab-chat.png'),
+  you: require('@/assets/images/clay/tab-you.png'),
+};
+
+const GREEN = '#157A4E';
 const GREY = '#8C9792';
 
-/** Cream tab bar docked to the bottom edge. The tab you're on turns green in a soft mint pill. */
+/** Cream tab bar docked to the bottom edge, with clay pictures. The tab you're on is in full colour on a soft mint pill; the others are faded. */
 export function GlassTabBar({ state, descriptors, navigateToTab }: TabBarProps) {
   const { tabBarBottom } = useFloatingInsets();
   // The tab you just tapped lights up straight away, before its screen has loaded; once the
@@ -30,6 +39,13 @@ export function GlassTabBar({ state, descriptors, navigateToTab }: TabBarProps) 
   const current = aim && aim.from === state.index ? aim.to : state.index;
 
   const fadeH = tabBarBottom + chrome.tabBarHeight + 36;
+
+  const go = (index: number, key: string, focused: boolean) => {
+    if (focused) return;
+    setAim({ to: index, from: state.index });
+    // Light the tab up first; loading the screen can hold up the next frames.
+    requestAnimationFrame(() => navigateToTab(key));
+  };
 
   return (
     <>
@@ -59,17 +75,19 @@ export function GlassTabBar({ state, descriptors, navigateToTab }: TabBarProps) 
                 accessibilityRole="tab"
                 accessibilityState={{ selected: focused }}
                 accessibilityLabel={label}
+                // Android draws a grey focus square over a focused button; the mint pill is our highlight.
+                focusable={false}
                 haptic={focused ? 'none' : 'selection'}
                 pressedScale={0.92}
-                onPress={() => {
-                  if (focused) return;
-                  setAim({ to: index, from: state.index });
-                  // Light the tab up first; loading the screen can hold up the next frames.
-                  requestAnimationFrame(() => navigateToTab(route.key));
-                }}
+                onPress={() => go(index, route.key, focused)}
                 style={styles.item}>
-                <View style={[styles.pill, focused && styles.pillOn]}>
-                  <Icon name={ICONS[route.name] ?? 'today'} color={color} size={24} strokeWidth={focused ? 2.2 : 1.8} />
+                <View style={styles.pill}>
+                  {/* Always drawn, only faded in and out: on Android, adding the colour later could lose the round corners. */}
+                  <View style={[styles.pillBg, { opacity: focused ? 1 : 0 }]} />
+                  {/* Above the highlight: on web a positioned highlight would otherwise cover the icon. */}
+                  <View style={[styles.iconLayer, !focused && styles.iconOff]}>
+                    <Image source={CLAY[route.name] ?? CLAY.index} style={focused ? styles.imgOn : styles.img} contentFit="contain" />
+                  </View>
                 </View>
                 <Text weight={focused ? '800' : '700'} color={color} style={styles.label}>
                   {label}
@@ -100,6 +118,10 @@ const styles = StyleSheet.create({
   row: { flex: 1, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8 },
   item: { flex: 1, height: 56, alignItems: 'center', justifyContent: 'center', gap: 2 },
   label: { fontSize: 11.5, lineHeight: 14 },
-  pill: { width: 56, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-  pillOn: { backgroundColor: '#E6F3EA' },
+  pill: { width: 58, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
+  pillBg: { position: 'absolute', left: 0, top: 0, width: 58, height: 38, borderRadius: 19, backgroundColor: '#E4F2E8', overflow: 'hidden' },
+  iconLayer: { zIndex: 1 },
+  iconOff: { opacity: 0.72, filter: [{ grayscale: 0.55 }] },
+  img: { width: 29, height: 29 },
+  imgOn: { width: 34, height: 34 },
 });

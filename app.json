@@ -27,14 +27,15 @@
       "permissions": [
         "android.permission.CAMERA",
         "android.permission.ACCESS_COARSE_LOCATION",
-        "android.permission.ACCESS_FINE_LOCATION",
-        "android.permission.CAMERA",
-        "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.ACCESS_FINE_LOCATION"
       ],
       "runtimeVersion": {
         "policy": "appVersion"
-      }
+      },
+      "blockedPermissions": [
+        "android.permission.USE_EXACT_ALARM",
+        "android.permission.USE_FULL_SCREEN_INTENT"
+      ]
     },
     "web": {
       "output": "single",
@@ -45,7 +46,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#F1F4EC",
+          "backgroundColor": "#F6F7F3",
           "image": "./assets/images/splash-blank.png",
           "imageWidth": 120
         }
@@ -118,12 +119,12 @@
         }
       },
       "eas": {
-        "projectId": "68de1ef6-e0ba-4950-af9b-46524c4711b3"
+        "projectId": "741991c5-4679-4b4b-9191-6f3276957a52"
       }
     },
-    "owner": "ahmadmustafabutt",
+    "owner": "m.ahmadmustafa",
     "updates": {
-      "url": "https://u.expo.dev/68de1ef6-e0ba-4950-af9b-46524c4711b3"
+      "url": "https://u.expo.dev/741991c5-4679-4b4b-9191-6f3276957a52"
     }
   }
 }

@@ -21,9 +21,9 @@ export type GroupSummary = { id: string; name: string; members: number; streak: 
 export type LastMessage = { senderName: string; body: string; at: Date } | null;
 
 const FLAME = require('@/assets/images/clay/icon-flame.png');
-const BG = '#F1F4EC';
+const BG = '#F6F7F3';
 const INK = '#14323B';
-const SUB = '#6C7773';
+const SUB = '#626D69';
 const GREEN = '#1F8A59';
 const HERO_H = 300;
 
