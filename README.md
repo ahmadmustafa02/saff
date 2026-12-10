@@ -7,7 +7,7 @@
 
 # Saff
 
-### Pray all five prayers on time, side by side with your friends.
+### Pray together, Grow together
 
 Saff (صَفّ, *"row"*) is named after the straight line Muslims stand in for prayer.<br />
 It is a prayer tracker and streak app built around one idea: **we keep our salah better together.**
